@@ -6,7 +6,7 @@ import pytest
 
 from copilot.ai.taxonomy import TOPICS
 from copilot.rag import draft as drafting
-from copilot.rag.check_search import FIRST_SET, FRESH_SET, hit_rate
+from copilot.rag.check_search import FIRST_SET, FRESH_SET, hit_rate, real_hit_rate
 from copilot.rag.draft import REVIEW_LINE, SAFE_LINE, draft_reply, write_template
 from copilot.rag.safety import find_problems
 from copilot.rag.search import POLICY_DIR, PolicyHit, load_policies, search
@@ -148,3 +148,10 @@ def test_an_error_while_saving_is_not_hidden(world, monkeypatch):
     with pytest.raises(Exception):
         draft_reply(world.db, 1)
     world.db.rollback()
+
+
+def test_real_hit_rate_counts_only_policies_about_the_right_topic():
+    from copilot.ai.data import Complaint
+    text = "They keep adding overdraft fees and interest charges"
+    right, wrong = Complaint(1, text, "fees_or_interest"), Complaint(2, text, "application_or_approval")
+    assert real_hit_rate([right, wrong], ["fees_or_interest"] * 2, top_k=1) == 0.5

@@ -1,10 +1,18 @@
 """How often does the search find the right policy?
 
-Run:  python -m copilot.rag.check_search
-These questions are MADE UP and were written by hand for this demo. The set is small, and the same
-project wrote the policies, so the score shows that the search works, not how it does on real mail.
+Run:  python -m copilot.rag.check_search           (made-up questions, takes seconds)
+      python -m copilot.rag.check_search --real    (also 2,000 real complaints, takes about a minute)
+
+The questions below are MADE UP and were written by hand for this demo. The set is small, and the
+same project wrote the policies, so that score shows that the search works, not how it does on real
+mail. For real complaints, "right" means: the policy covers the topic that the consumer's own form
+answers point to. That is a rule, not a person's judgement (see copilot/ai/taxonomy.py).
 """
-from copilot.rag.search import search
+import argparse
+import random
+
+from copilot.config import RANDOM_SEED
+from copilot.rag.search import load_policies, search
 
 # (what a customer might write, the policy that should be found; None = no policy fits)
 # FIRST_SET was used while improving the search, so its score is a little flattering.
@@ -92,7 +100,31 @@ def hit_rate(questions: list, top_k: int = 3) -> tuple[int, int, int, int, list[
     return found, with_policy, quiet, len(questions) - with_policy, misses
 
 
+def real_hit_rate(complaints, guessed_topics, top_k: int) -> float:
+    """The share of complaints where a policy about the right topic is among the best top_k."""
+    topics_of = {policy.policy_id: policy.topics for policy in load_policies()}
+    found = sum(any(item.topic in topics_of[hit.policy_id] for hit in search(item.text, topic=guess, top_k=top_k))
+                for item, guess in zip(complaints, guessed_topics))
+    return found / len(complaints)
+
+
+def check_real(size: int = 2_000) -> None:
+    from copilot.ai.data import make_complaint
+    from copilot.ai.train import load_model
+    from copilot.load import read_sample
+
+    rows = random.Random(RANDOM_SEED).sample(read_sample(), size)
+    complaints = [make_complaint(row) for row in rows]
+    guesses = load_model()[0].predict([item.text for item in complaints])   # the hint the real system uses
+    for top_k in (1, 3):
+        print(f"{size:,} real complaints, right policy in the top {top_k}: "
+              f"{real_hit_rate(complaints, guesses, top_k):.0%}")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Measure the policy search.")
+    parser.add_argument("--real", action="store_true", help="also measure 2,000 real complaints")
+    options = parser.parse_args()
     print("Made-up questions, no topic hint given.")
     for name, questions in (("First set", FIRST_SET), ("Fresh set", FRESH_SET)):
         for top_k in (1, 3):
@@ -100,6 +132,8 @@ def main() -> None:
             print(f"{name}, right policy in the top {top_k}: {found} of {with_policy} ({found / with_policy:.0%})")
         print(f"{name}, correctly found nothing: {quiet} of {without}")
         print("".join(f"  - {miss}\n" for miss in misses), end="")
+    if options.real:
+        check_real()
 
 
 if __name__ == "__main__":
