@@ -2,7 +2,7 @@
 
 | Stage | What | Status |
 |---|---|---|
-| 1 | Data, MySQL star schema, 20 questions | In progress |
+| 1 | Data, MySQL star schema, 20 questions | Built and tested, quiz in progress |
 | 2 | Daily Airflow pipeline, Power BI dashboard | Not started |
 | 3 | AI labels, spike alerts, evals | Not started |
 | 4 | Drafted replies (RAG) and the app | Not started |
@@ -14,8 +14,8 @@
 - [x] Loading code, star schema and 20 questions written
 - [x] All 34 tests pass on a temporary, empty MySQL server
 - [x] 11 queries broken on purpose, and the tests noticed every one
-- [ ] Project login created on the real MySQL (you type the password)
-- [ ] 20,000 complaints loaded into the real MySQL, and all tests pass there
+- [x] Project login created on the real MySQL
+- [x] 20,000 complaints loaded into the real MySQL, and all 34 tests pass there
 - [ ] Quiz passed
 
 ## Decisions
