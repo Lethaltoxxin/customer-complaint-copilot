@@ -20,9 +20,11 @@ One rule per part, so that parts built separately still connect.
 ## Python functions other parts may call
 - `copilot.config.connect(database=None)` opens MySQL
 - `copilot.migrate.migrate(connection)` creates the app tables
-- `copilot.ai.provider.complete_json(connection, purpose, system, user, schema, provider, max_tokens=600) -> dict` asks an AI model and logs the call in `ai_call`; raises `ProviderError`, or `BudgetError` before any call that could pass the budget
+- `copilot.ai.provider.complete_json(connection, purpose, system, user, schema, provider, max_tokens=600) -> dict` asks an AI model and logs the call in `ai_call`; raises `ProviderError`, or `BudgetError` before any call that could pass the budget. It commits on the connection it gets, so call it before writing your own rows
+- `copilot.ai.provider.model_name(provider) -> str` gives the model that a provider uses
+- `copilot.ai.label_sheet.label_ids() -> list[int]` gives the one shared, ordered list of 200 complaints to label by hand
 - `copilot.ai.label.label_new(connection, provider="baseline", limit=None) -> int` labels complaints that have no label yet
-- `copilot.ai.spikes.find_spikes(connection, up_to=None) -> int` saves spike alerts
+- `copilot.ai.spikes.find_spikes(connection, up_to=None) -> int` saves spike alerts and returns how many are new; label the complaints first
 - `copilot.rag.search.search(text, topic=None, top_k=3) -> list[PolicyHit]` finds policies (`policy_id`, `title`, `text`, `score`)
 - `copilot.rag.draft.draft_reply(connection, complaint_id, provider="baseline") -> int` saves a draft and returns its `draft_id`
 - `copilot.pipeline.daily.run_day(connection, run_date) -> dict` processes one day

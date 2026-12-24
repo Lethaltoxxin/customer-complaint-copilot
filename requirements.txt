@@ -2,8 +2,9 @@
 mysql-connector-python==9.*
 python-dotenv==1.*
 # AI labels and policy search
-scikit-learn==1.*
+scikit-learn==1.9.*
 joblib==1.*
+jsonschema==4.*
 anthropic
 # The API and the app
 fastapi

@@ -1,0 +1,8 @@
+# What the pipeline needs inside Airflow. Airflow itself (3.4.1) is installed first,
+# by docker/airflow.Dockerfile and by .github/workflows/ci.yml.
+mysql-connector-python==9.*
+python-dotenv==1.*
+scikit-learn==1.9.*
+joblib==1.*
+httpx
+jsonschema==4.*
