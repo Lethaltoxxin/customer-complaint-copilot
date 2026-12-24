@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Pipeline runs, human decisions and AI cost.",
+                    "value": "Pipeline runs, human decisions and AI cost. (Blank) means that there is nothing to count yet.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#666666"

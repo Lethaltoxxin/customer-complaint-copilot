@@ -225,7 +225,7 @@ Format: `0.0%`
 Complaints the rules marked as high urgency. Not checked by a human yet.
 
 ```dax
-High Urgency Complaints = CALCULATE([Total Complaints], Complaints[AI Urgency] = "high") + 0
+High Urgency Complaints = CALCULATE([Total Complaints], Complaints[AI Urgency] = "High") + 0
 ```
 
 Format: `#,0`

@@ -11,8 +11,9 @@ SELECT f.complaint_id,
        CASE WHEN copies.text_hash IS NULL THEN 0 ELSE 1 END AS is_copied_text,
        CASE WHEN f.is_servicemember = 1 THEN 'Servicemember' ELSE 'Everyone else' END AS military_group,
        CASE WHEN f.is_older_american = 1 THEN 'Older American' ELSE 'Everyone else' END AS age_group,
-       COALESCE(ai.topic, 'Not labelled yet')   AS ai_topic,
-       COALESCE(ai.urgency, 'Not labelled yet') AS ai_urgency,
+       -- debt_not_owed becomes 'Debt not owed', which is easier to read on a chart
+       COALESCE(CONCAT(UPPER(LEFT(ai.topic, 1)), REPLACE(SUBSTRING(ai.topic, 2), '_', ' ')), 'Not labelled yet') AS ai_topic,
+       COALESCE(CONCAT(UPPER(LEFT(ai.urgency, 1)), REPLACE(SUBSTRING(ai.urgency, 2), '_', ' ')), 'Not labelled yet') AS ai_urgency,
        f.days_to_send,
        f.text_length
 FROM fact_complaint f
@@ -50,7 +51,9 @@ SELECT response_key, company_response, public_response FROM dim_response;
 
 -- What the AI and the people did. These stay empty until those parts have run.
 CREATE OR REPLACE VIEW vw_spike_alert AS
-SELECT alert_id, alert_date, topic, observed, expected, z_score, copied_share FROM spike_alert;
+SELECT alert_id, alert_date,
+       CONCAT(UPPER(LEFT(topic, 1)), REPLACE(SUBSTRING(topic, 2), '_', ' ')) AS topic,
+       observed, expected, z_score, copied_share FROM spike_alert;
 
 CREATE OR REPLACE VIEW vw_reply_draft AS
 SELECT draft_id, complaint_id, status, provider, DATE(created_at) AS created_date,

@@ -41,21 +41,8 @@
                 }
               },
               "queryRef": "_Measures.Total Complaints",
-              "nativeQueryRef": "Total Complaints"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Share of Complaints %"
-                }
-              },
-              "queryRef": "_Measures.Share of Complaints %",
-              "nativeQueryRef": "Share of Complaints %"
+              "nativeQueryRef": "Total Complaints",
+              "displayName": "Complaints"
             },
             {
               "field": {
@@ -69,7 +56,8 @@
                 }
               },
               "queryRef": "_Measures.Late Reply %",
-              "nativeQueryRef": "Late Reply %"
+              "nativeQueryRef": "Late Reply %",
+              "displayName": "Late"
             },
             {
               "field": {
@@ -83,7 +71,8 @@
                 }
               },
               "queryRef": "_Measures.Money Back %",
-              "nativeQueryRef": "Money Back %"
+              "nativeQueryRef": "Money Back %",
+              "displayName": "Money back"
             }
           ]
         }
@@ -114,7 +103,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             }
@@ -127,7 +116,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
@@ -147,7 +136,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             }
