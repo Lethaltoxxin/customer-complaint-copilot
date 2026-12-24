@@ -1,0 +1,17 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+# Never show code or error details to the people who use the app.
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1b64be"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f9"
+textColor = "#191919"
+borderColor = "#d5dae1"
+baseRadius = "0.5rem"
+font = "system-ui, -apple-system, 'Segoe UI', sans-serif"
