@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ComplaintCopilot"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3341c8cd-ba86-51ed-afd6-05b8c4d8d840"
+  }
+}

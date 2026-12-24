@@ -1,0 +1,31 @@
+/// What went wrong, as chosen by the consumer.
+table Issue
+
+	column 'Issue Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Issue Key
+
+	column Issue
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Issue
+
+	column 'Sub-issue'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sub-issue
+
+	partition Issue = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_issue"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"issue_key", "Issue Key"}, {"issue", "Issue"}, {"sub_issue", "Sub-issue"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Issue Key", Int64.Type}, {"Issue", type text}, {"Sub-issue", type text}})
+				in
+					Typed

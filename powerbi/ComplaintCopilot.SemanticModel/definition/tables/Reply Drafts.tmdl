@@ -1,0 +1,53 @@
+/// Drafted replies and what the human decided.
+table 'Reply Drafts'
+
+	column 'Draft ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Draft ID
+
+	column 'Complaint ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Complaint ID
+
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status
+
+	column Provider
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Provider
+
+	column 'Created Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Created Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Minutes To Review'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Minutes To Review
+
+	partition 'Reply Drafts' = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_reply_draft"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"draft_id", "Draft ID"}, {"complaint_id", "Complaint ID"}, {"status", "Status"}, {"provider", "Provider"}, {"created_date", "Created Date"}, {"minutes_to_review", "Minutes To Review"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Draft ID", Int64.Type}, {"Complaint ID", Int64.Type}, {"Status", type text}, {"Provider", type text}, {"Created Date", type date}, {"Minutes To Review", Int64.Type}})
+				in
+					Typed

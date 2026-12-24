@@ -72,6 +72,7 @@ def build(connection, rows: list[tuple]) -> None:
         cursor.executemany(f"INSERT INTO stg_complaint VALUES ({marks})", rows[start:start + BATCH])
     run_sql_file(cursor, SQL_DIR / "02_star_schema.sql")
     run_sql_file(cursor, SQL_DIR / "03_load_star.sql")
+    run_sql_file(cursor, SQL_DIR / "05_app_tables.sql")  # only adds missing tables, never deletes
     run_sql_file(cursor, SQL_DIR / "04_report_views.sql")
     connection.commit()
 

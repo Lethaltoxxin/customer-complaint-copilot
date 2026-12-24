@@ -1,0 +1,31 @@
+/// What the complaint is about.
+table Product
+
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column Product
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Product
+
+	column 'Sub-product'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sub-product
+
+	partition Product = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_product"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"product_key", "Product Key"}, {"product", "Product"}, {"sub_product", "Sub-product"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Product Key", Int64.Type}, {"Product", type text}, {"Sub-product", type text}})
+				in
+					Typed

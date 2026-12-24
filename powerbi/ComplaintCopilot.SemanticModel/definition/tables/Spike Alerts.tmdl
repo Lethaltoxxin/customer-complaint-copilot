@@ -1,0 +1,58 @@
+/// Days when a topic was unusually busy.
+table 'Spike Alerts'
+
+	column 'Alert ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Alert ID
+
+	column 'Alert Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Alert Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Topic
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Topic
+
+	column Observed
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Observed
+
+	column Expected
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: Expected
+
+	column 'Z Score'
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: Z Score
+
+	column 'Copied Share'
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: Copied Share
+
+	partition 'Spike Alerts' = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_spike_alert"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"alert_id", "Alert ID"}, {"alert_date", "Alert Date"}, {"topic", "Topic"}, {"observed", "Observed"}, {"expected", "Expected"}, {"z_score", "Z Score"}, {"copied_share", "Copied Share"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Alert ID", Int64.Type}, {"Alert Date", type date}, {"Topic", type text}, {"Observed", Int64.Type}, {"Expected", type number}, {"Z Score", type number}, {"Copied Share", type number}})
+				in
+					Typed

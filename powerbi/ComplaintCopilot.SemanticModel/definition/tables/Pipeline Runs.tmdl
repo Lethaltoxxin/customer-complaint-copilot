@@ -1,0 +1,58 @@
+/// One row for each run of the daily pipeline.
+table 'Pipeline Runs'
+
+	column 'Run ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Run ID
+
+	column 'Run Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Run Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Rows Read'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Rows Read
+
+	column 'Rows Loaded'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Rows Loaded
+
+	column 'Rows Rejected'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Rows Rejected
+
+	column 'Failed Checks'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Failed Checks
+
+	partition 'Pipeline Runs' = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_pipeline_run"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"run_id", "Run ID"}, {"run_date", "Run Date"}, {"status", "Status"}, {"rows_read", "Rows Read"}, {"rows_loaded", "Rows Loaded"}, {"rows_rejected", "Rows Rejected"}, {"failed_checks", "Failed Checks"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Run ID", Int64.Type}, {"Run Date", type date}, {"Status", type text}, {"Rows Read", Int64.Type}, {"Rows Loaded", Int64.Type}, {"Rows Rejected", Int64.Type}, {"Failed Checks", Int64.Type}})
+				in
+					Typed

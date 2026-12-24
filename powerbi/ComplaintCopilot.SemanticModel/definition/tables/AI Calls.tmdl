@@ -1,0 +1,73 @@
+/// Every request to an AI model, with its cost.
+table 'AI Calls'
+
+	column 'Call ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Call ID
+
+	column 'Call Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Call Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Purpose
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Purpose
+
+	column Provider
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Provider
+
+	column 'Input Tokens'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Input Tokens
+
+	column 'Output Tokens'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Output Tokens
+
+	column 'Cost INR'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Cost INR
+
+	column 'Latency ms'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Latency ms
+
+	column 'Is Error'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Is Error
+
+	partition 'AI Calls' = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_ai_call"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"call_id", "Call ID"}, {"call_date", "Call Date"}, {"purpose", "Purpose"}, {"provider", "Provider"}, {"input_tokens", "Input Tokens"}, {"output_tokens", "Output Tokens"}, {"cost_inr", "Cost INR"}, {"latency_ms", "Latency ms"}, {"is_error", "Is Error"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Call ID", Int64.Type}, {"Call Date", type date}, {"Purpose", type text}, {"Provider", type text}, {"Input Tokens", Int64.Type}, {"Output Tokens", Int64.Type}, {"Cost INR", type number}, {"Latency ms", Int64.Type}, {"Is Error", Int64.Type}})
+				in
+					Typed

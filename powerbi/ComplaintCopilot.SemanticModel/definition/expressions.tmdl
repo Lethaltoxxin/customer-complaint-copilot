@@ -1,0 +1,5 @@
+/// Which computer MySQL runs on.
+expression MySqlServer = "127.0.0.1" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// Which database to read.
+expression MySqlDatabase = "complaint_copilot" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

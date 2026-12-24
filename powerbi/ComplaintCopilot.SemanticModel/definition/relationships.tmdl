@@ -1,0 +1,32 @@
+relationship c1341632-1a1d-58fd-b43f-8442d13206f1
+	fromColumn: Complaints.'Received Date'
+	toColumn: Date.Date
+
+relationship 86a1d8aa-eb89-5b12-96a0-aec28cfe8895
+	isActive: false
+	fromColumn: Complaints.'Sent Date'
+	toColumn: Date.Date
+
+relationship f8c0d05a-86ba-5dfa-b8e2-67f247c9cc8c
+	fromColumn: Complaints.'Company Key'
+	toColumn: Company.'Company Key'
+
+relationship da284cdb-ab55-5f8e-a782-b78a600d2e85
+	fromColumn: Complaints.'Product Key'
+	toColumn: Product.'Product Key'
+
+relationship 69cb128d-1807-5e13-ae8f-618b5a4fcf31
+	fromColumn: Complaints.'Issue Key'
+	toColumn: Issue.'Issue Key'
+
+relationship 4536ef87-1a4f-5f31-8b93-7db7f180520f
+	fromColumn: Complaints.'State Key'
+	toColumn: State.'State Key'
+
+relationship 5609ede8-c4be-5c98-8806-70b8b5885ef4
+	fromColumn: Complaints.'Response Key'
+	toColumn: Response.'Response Key'
+
+relationship a0672ac8-74ce-53a7-83ea-dcb943ccd1b9
+	fromColumn: 'Spike Alerts'.'Alert Date'
+	toColumn: Date.Date

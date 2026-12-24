@@ -1,0 +1,31 @@
+/// How the company answered.
+table Response
+
+	column 'Response Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Response Key
+
+	column 'Company Response'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company Response
+
+	column 'Public Response'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Public Response
+
+	partition Response = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_response"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"response_key", "Response Key"}, {"company_response", "Company Response"}, {"public_response", "Public Response"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Response Key", Int64.Type}, {"Company Response", type text}, {"Public Response", type text}})
+				in
+					Typed

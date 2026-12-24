@@ -1,0 +1,127 @@
+/// One row per complaint. The centre of the star.
+table Complaints
+
+	column 'Complaint ID'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Complaint ID
+
+	column 'Received Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Received Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Sent Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Sent Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Company Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Company Key
+
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column 'Issue Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Issue Key
+
+	column 'State Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: State Key
+
+	column 'Response Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Response Key
+
+	column 'Is Late'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Is Late
+
+	column 'Is Money Back'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Is Money Back
+
+	column 'Is Copied Text'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Is Copied Text
+
+	column 'Military Group'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Military Group
+
+	column 'Age Group'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Age Group
+
+	column 'AI Topic'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: AI Topic
+
+	column 'AI Urgency'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: AI Urgency
+
+	column 'Days To Send'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Days To Send
+
+	column 'Text Length'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Text Length
+
+	partition Complaints = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_complaints"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"complaint_id", "Complaint ID"}, {"received_date", "Received Date"}, {"sent_date", "Sent Date"}, {"company_key", "Company Key"}, {"product_key", "Product Key"}, {"issue_key", "Issue Key"}, {"state_key", "State Key"}, {"response_key", "Response Key"}, {"is_late", "Is Late"}, {"is_money_back", "Is Money Back"}, {"is_copied_text", "Is Copied Text"}, {"military_group", "Military Group"}, {"age_group", "Age Group"}, {"ai_topic", "AI Topic"}, {"ai_urgency", "AI Urgency"}, {"days_to_send", "Days To Send"}, {"text_length", "Text Length"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Complaint ID", Int64.Type}, {"Received Date", type date}, {"Sent Date", type date}, {"Company Key", Int64.Type}, {"Product Key", Int64.Type}, {"Issue Key", Int64.Type}, {"State Key", Int64.Type}, {"Response Key", Int64.Type}, {"Is Late", Int64.Type}, {"Is Money Back", Int64.Type}, {"Is Copied Text", Int64.Type}, {"Military Group", type text}, {"Age Group", type text}, {"AI Topic", type text}, {"AI Urgency", type text}, {"Days To Send", Int64.Type}, {"Text Length", Int64.Type}})
+				in
+					Typed

@@ -1,0 +1,160 @@
+/// All formulas live here, so they are easy to find.
+table _Measures
+
+	/// How many complaints are in the current selection.
+	measure 'Total Complaints' = COUNTROWS(Complaints)
+		formatString: #,0
+		displayFolder: 1 Volume
+
+	/// This group's share of everything currently selected.
+	measure 'Share of Complaints %' = DIVIDE([Total Complaints], CALCULATE([Total Complaints], ALLSELECTED()))
+		formatString: 0.0%
+		displayFolder: 1 Volume
+
+	/// The same measure, one month earlier.
+	measure 'Complaints Previous Month' = CALCULATE([Total Complaints], DATEADD('Date'[Date], -1, MONTH))
+		formatString: #,0
+		displayFolder: 1 Volume
+
+	/// Careful: the archive holds fewer texts for July, so a July fall is not a real trend.
+	measure 'Change vs Previous Month %' =
+			VAR LastMonth = [Complaints Previous Month]
+			RETURN
+				IF(NOT ISBLANK(LastMonth), DIVIDE([Total Complaints] - LastMonth, LastMonth))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Volume
+
+	/// Average per day over the last 7 days. Smooths out weekends.
+	measure '7-Day Average' =
+			VAR LastDay = MAX('Date'[Date])
+			VAR FirstDay = CALCULATE(MIN(Complaints[Received Date]), ALL(Complaints))
+			VAR FinalDay = CALCULATE(MAX(Complaints[Received Date]), ALL(Complaints))
+			RETURN
+				IF(
+					LastDay >= FirstDay + 6 && LastDay <= FinalDay,
+					DIVIDE(CALCULATE([Total Complaints], DATESINPERIOD('Date'[Date], LastDay, -7, DAY)), 7)
+				)
+		formatString: #,0.0
+		displayFolder: 1 Volume
+
+	/// Counts by the day sent, using the inactive date link.
+	measure 'Complaints Sent to Company' = CALCULATE([Total Complaints], USERELATIONSHIP(Complaints[Sent Date], 'Date'[Date]))
+		formatString: #,0
+		displayFolder: 1 Volume
+
+	/// Complaints the company did not answer in time.
+	measure 'Late Replies' = CALCULATE([Total Complaints], Complaints[Is Late] = 1)
+		formatString: #,0
+		displayFolder: 2 Service
+
+	/// Late replies divided by all complaints.
+	measure 'Late Reply %' = DIVIDE([Late Replies] + 0, [Total Complaints])
+		formatString: 0.0%
+		displayFolder: 2 Service
+
+	/// How far this company is above or below everyone, in percentage points.
+	measure 'Late vs Overall (points)' =
+			VAR Overall = CALCULATE([Late Reply %], ALL(Company))
+			RETURN
+				IF(NOT ISBLANK([Late Reply %]), ([Late Reply %] - Overall) * 100)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 2 Service
+
+	/// Days between receiving a complaint and sending it on.
+	measure 'Average Days to Reach Company' = AVERAGE(Complaints[Days To Send])
+		formatString: 0.0
+		displayFolder: 2 Service
+
+	/// Complaints closed with monetary relief.
+	measure 'Money Back Cases' = CALCULATE([Total Complaints], Complaints[Is Money Back] = 1)
+		formatString: #,0
+		displayFolder: 3 Outcome
+
+	/// Share of complaints closed with monetary relief.
+	measure 'Money Back %' = DIVIDE([Money Back Cases] + 0, [Total Complaints])
+		formatString: 0.0%
+		displayFolder: 3 Outcome
+
+	/// 1 means the most complaints in the current selection.
+	measure 'Company Rank' = IF(HASONEVALUE(Company[Company]) && NOT ISBLANK([Total Complaints]), RANKX(ALLSELECTED(Company[Company]), [Total Complaints], , DESC, Skip))
+		formatString: 0
+		displayFolder: 4 Ranking
+
+	/// Blank outside the top 10, so a chart shows only ten companies.
+	measure 'Top 10 Company Complaints' = IF([Company Rank] <= 10, [Total Complaints])
+		formatString: #,0
+		displayFolder: 4 Ranking
+
+	/// Hides companies with fewer than 30 complaints, where one case could swing the result.
+	measure 'Late Reply % (30+)' = IF([Total Complaints] >= 30, [Late Reply %])
+		formatString: 0.0%
+		displayFolder: 4 Ranking
+
+	/// The same 30-complaint rule for money back.
+	measure 'Money Back % (30+)' = IF([Total Complaints] >= 30, [Money Back %])
+		formatString: 0.0%
+		displayFolder: 4 Ranking
+
+	/// Share of complaints whose exact text appears more than once.
+	measure 'Copied Text %' = DIVIDE(CALCULATE([Total Complaints], Complaints[Is Copied Text] = 1) + 0, [Total Complaints])
+		formatString: 0.0%
+		displayFolder: 5 Text
+
+	/// Average number of characters.
+	measure 'Average Text Length' = AVERAGE(Complaints[Text Length])
+		formatString: #,0
+		displayFolder: 5 Text
+
+	/// Share of products inside one customer group, so that groups of different size can be compared.
+	measure 'Share Within Group %' = DIVIDE([Total Complaints], CALCULATE([Total Complaints], ALLSELECTED(Product)))
+		formatString: 0.0%
+		displayFolder: 5 Text
+
+	/// Complaints the rules marked as high urgency. Not checked by a human yet.
+	measure 'High Urgency Complaints' = CALCULATE([Total Complaints], Complaints[AI Urgency] = "high") + 0
+		formatString: #,0
+		displayFolder: 6 AI
+
+	/// Share marked as high urgency.
+	measure 'High Urgency %' = DIVIDE([High Urgency Complaints], [Total Complaints])
+		formatString: 0.0%
+		displayFolder: 6 AI
+
+	/// Number of spike alerts.
+	measure 'Spike Count' = COUNTROWS('Spike Alerts') + 0
+		formatString: #,0
+		displayFolder: 6 AI
+
+	/// Drafts that still need a human decision.
+	measure 'Drafts Waiting' = CALCULATE(COUNTROWS('Reply Drafts'), 'Reply Drafts'[Status] = "pending") + 0
+		formatString: #,0
+		displayFolder: 7 Operations
+
+	/// Approved drafts divided by all decided drafts.
+	measure 'Approval Rate %' = DIVIDE(CALCULATE(COUNTROWS('Reply Drafts'), 'Reply Drafts'[Status] = "approved"), CALCULATE(COUNTROWS('Reply Drafts'), 'Reply Drafts'[Status] IN {"approved", "rejected"}))
+		formatString: 0.0%
+		displayFolder: 7 Operations
+
+	/// Money spent on paid AI calls.
+	measure 'AI Cost (INR)' = SUM('AI Calls'[Cost INR]) + 0
+		formatString: ₹#,0.00
+		displayFolder: 7 Operations
+
+	/// Share of AI calls that failed.
+	measure 'AI Error %' = DIVIDE(SUM('AI Calls'[Is Error]), COUNTROWS('AI Calls'))
+		formatString: 0.0%
+		displayFolder: 7 Operations
+
+	column Value
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [Value = text], {})
+				in
+					Source

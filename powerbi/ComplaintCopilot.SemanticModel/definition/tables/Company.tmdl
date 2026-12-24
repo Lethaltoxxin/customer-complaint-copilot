@@ -1,0 +1,26 @@
+/// Who the complaint is about.
+table Company
+
+	column 'Company Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Company Key
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+
+	partition Company = m
+		mode: import
+		source =
+				let
+					Source = MySQL.Database(MySqlServer, MySqlDatabase, [ReturnSingleDatabase = true, CreateNavigationProperties = false]),
+					View = Source{[Schema = MySqlDatabase, Item = "vw_company"]}[Data],
+					Renamed = Table.RenameColumns(View, {{"company_key", "Company Key"}, {"company_name", "Company"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {{"Company Key", Int64.Type}, {"Company", type text}})
+				in
+					Typed
