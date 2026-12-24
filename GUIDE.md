@@ -1928,6 +1928,7 @@ The check shows what is broken before you find out in front of other people. Run
 4. **One test failed once, and then never again.** We ran it 12 more times without a failure. The likely reason is that the file was being changed at that moment. **Lesson:** never ignore a test that fails "sometimes". Repeat it, and look for the reason.
 5. **Airflow refused one step, and only the real Airflow could show it.** We had an input called `run_id`. Airflow keeps that name for itself. Our small tests passed, but the full run on GitHub failed with "The key 'run_id' in args is a part of kwargs and therefore reserved". We renamed it to `load_id` and added a test that checks all names. **Lesson:** run the real thing at least once. A copy of it is not enough.
 6. **The upload to GitHub failed with "HTTP 401".** The login was fine. The AI model made the upload bigger than 1 MB, and Git could not send it a second time after GitHub asked who we are. **Fix:** a bigger buffer for this project: `git config --local http.postBuffer 20971520`.
+7. **A test passed on Windows and failed on GitHub.** The code book lists files in order of their names. Windows ignores capital letters when it sorts, so `client.py` came before `Home.py`. Linux puts capital letters first. **Fix:** we now sort by the name in small letters, so every computer gives the same order. **Lesson:** "it works on my computer" is not enough. This is exactly why we run the tests on a second computer.
 
 ## 6.9 Five interview questions
 

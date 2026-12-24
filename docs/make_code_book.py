@@ -33,7 +33,8 @@ def files_of(patterns):
     """Turn the patterns of one part into real files, without repeats."""
     seen = []
     for pattern in patterns:
-        for path in sorted(ROOT.glob(pattern)):
+        # Windows and Linux sort capital letters differently, so compare names in small letters.
+        for path in sorted(ROOT.glob(pattern), key=lambda path: path.as_posix().lower()):
             if path.is_file() and "__pycache__" not in path.parts and path not in seen:
                 seen.append(path)
     return seen
