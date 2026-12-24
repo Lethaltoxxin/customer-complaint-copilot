@@ -1,0 +1,25 @@
+{
+  "what": "TF-IDF + logistic regression, complaint text to topic",
+  "trained_on": "2026-12-25",
+  "labels": "silver (rules on the consumer's form answers), not human labels",
+  "training_complaints": 21872,
+  "per_topic": {
+    "account_access_or_management": 4272,
+    "debt_not_owed": 3421,
+    "payment_or_loan_servicing": 3296,
+    "fraud_or_scam": 2222,
+    "debt_collection_conduct": 2182,
+    "billing_or_purchase_dispute": 1811,
+    "other": 1469,
+    "fees_or_interest": 1351,
+    "credit_report_error": 1113,
+    "application_or_approval": 735
+  },
+  "seed": 42,
+  "versions": {
+    "python": "3.11.9",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0"
+  },
+  "sha256": "f56cff10ac38a06dc47516b9b572accd1bdd6c2e2a7188464b45d0d288afa787"
+}
