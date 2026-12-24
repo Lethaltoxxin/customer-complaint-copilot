@@ -1,0 +1,12 @@
+# Secrets: never upload these
+.env
+*.cnf
+
+# Big or private data
+data/
+
+# Python leftovers
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
