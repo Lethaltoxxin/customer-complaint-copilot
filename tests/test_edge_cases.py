@@ -1,10 +1,12 @@
 """Tricky made-up complaints, loaded into a separate test database (never the real one)."""
+import os
+
 import pytest
 
 from copilot.config import connect
 from copilot.load import build
 
-TEST_DATABASE = "complaint_copilot_test"
+TEST_DATABASE = os.getenv("MYSQL_TEST_DATABASE", "complaint_copilot_test")
 
 
 def complaint(number, **changes):

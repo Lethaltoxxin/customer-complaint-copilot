@@ -1,3 +1,15 @@
+# Data and database
 mysql-connector-python==9.*
 python-dotenv==1.*
+# AI labels and policy search
+scikit-learn==1.*
+joblib==1.*
+anthropic
+# The API and the app
+fastapi
+uvicorn
+httpx
+PyJWT==2.*
+streamlit
+# Tests
 pytest==8.*
