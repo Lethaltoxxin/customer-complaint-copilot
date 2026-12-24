@@ -1,0 +1,12 @@
+# Only the files named here may enter an image. So .env, data and .git can never slip in.
+*
+!app
+!copilot
+!dags
+!models
+!policies
+!sql
+!requirements.txt
+!requirements-airflow.txt
+**/__pycache__
+**/*.pyc

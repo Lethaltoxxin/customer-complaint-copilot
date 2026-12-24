@@ -1,0 +1,188 @@
+# Checks the whole project on GitHub's free Linux computers after every push.
+# The passwords here are throwaway: each run makes its own, for a database that is deleted at the end.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests on MySQL 8.4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ci_copilot
+      MYSQL_TEST_DATABASE: ci_copilot_test
+      MYSQL_USER: ci_user
+      MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+    services:
+      mysql: &mysql
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: ci_copilot
+          MYSQL_USER: ci_user
+          MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_ROOT_PASSWORD: ci-root-${{ github.run_id }}-${{ github.run_attempt }}
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+
+      - name: Make the login secret for this run
+        run: |
+          secret=$(openssl rand -hex 32)
+          echo "::add-mask::$secret"
+          echo "APP_SECRET=$secret" >> "$GITHUB_ENV"
+
+      - name: Add the separate test database
+        run: |
+          docker exec -i -e MYSQL_PWD="ci-root-${{ github.run_id }}-${{ github.run_attempt }}" \
+            "${{ job.services.mysql.id }}" mysql -h 127.0.0.1 -u root <<'SQL'
+          CREATE DATABASE ci_copilot_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+          GRANT ALL PRIVILEGES ON ci_copilot_test.* TO 'ci_user'@'%';
+          SQL
+
+      - name: Keep the CFPB files between runs
+        uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: cfpb-${{ hashFiles('copilot/download.py') }}
+      - run: python -m copilot.download
+      - run: python -m copilot.load
+      - run: python -m copilot.migrate
+      - run: python -m pytest -q -ra
+
+  airflow:
+    name: Airflow runs one real day
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AIRFLOW_VERSION: "3.4.1"
+      AIRFLOW_HOME: ${{ github.workspace }}/.airflow
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ci_copilot
+      MYSQL_USER: ci_user
+      MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+    services:
+      mysql: *mysql
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-airflow.txt
+      - name: Install Airflow with its own tested library versions, then our few libraries
+        run: |
+          pip install "apache-airflow==$AIRFLOW_VERSION" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-$AIRFLOW_VERSION/constraints-3.11.txt"
+          pip install "apache-airflow==$AIRFLOW_VERSION" -r requirements-airflow.txt "pytest==8.*"
+
+      - name: Keep the CFPB files between runs
+        uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: cfpb-${{ hashFiles('copilot/download.py') }}
+      - run: python -m copilot.download
+      - run: python -m copilot.load
+      - run: python -m copilot.migrate
+
+      - run: airflow db migrate
+      - name: Test the schedule file (must not be skipped here)
+        run: |
+          python -c "import airflow.sdk"
+          python -m pytest -q -ra tests/test_dag.py
+
+      - name: Airflow runs the schedule for its first day (archive day 1 May 2026)
+        run: airflow dags test complaints_daily 2026-12-26
+      - name: Run the same day again, which must add nothing
+        run: python -m copilot.pipeline.daily --date 2026-05-01
+      - name: Prove that the rows were loaded, once
+        run: |
+          python - <<'PY'
+          from copilot.config import SAMPLE_SIZE, connect
+          from copilot.pipeline.archive import prepare_archive, read_counts
+
+          connection = connect()
+          cursor = connection.cursor()
+          def ask(sql):
+              cursor.execute(sql)
+              return cursor.fetchall()
+
+          runs = ask("SELECT status, rows_loaded, rows_rejected FROM pipeline_run WHERE run_date = '2026-05-01' ORDER BY run_id")
+          [(total,)] = ask("SELECT COUNT(*) FROM fact_complaint")
+          [(day,)] = ask("SELECT COUNT(*) FROM fact_complaint WHERE received_date_key = 20260501")
+          [(labels,)] = ask("SELECT COUNT(DISTINCT complaint_id) FROM ai_label")
+          print("runs:", runs, "star:", total, "that day:", day, "labelled:", labels)
+
+          (first, loaded, rejected), (second, again, _) = runs
+          assert (first, second) == ("success", "success")
+          assert loaded > 0 and again == 0
+          assert total == SAMPLE_SIZE + loaded
+          assert day + rejected == read_counts(prepare_archive())["2026-05-01"]
+          assert labels == total
+          PY
+
+  docker:
+    name: Docker stack starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Make a .env file with random secrets for this run
+        run: |
+          umask 077
+          {
+            echo "MYSQL_PASSWORD=$(openssl rand -hex 24)"
+            echo "APP_SECRET=$(openssl rand -hex 32)"
+          } > .env
+      - run: docker compose --profile airflow config --quiet
+
+      - name: Build and start the basic stack (this waits for the setup to finish)
+        run: docker compose up --build -d
+      - name: The API and the app answer
+        run: |
+          curl --silent --show-error --fail --retry 30 --retry-delay 3 --retry-all-errors \
+            http://127.0.0.1:8000/health | tee health.json
+          grep -q '"ok"' health.json
+          curl --silent --show-error --fail --retry 30 --retry-delay 3 --retry-all-errors \
+            http://127.0.0.1:8501/_stcore/health
+      - name: No secrets and no root user in the image
+        run: |
+          test "$(docker compose exec -T api id -u)" != "0"
+          docker compose exec -T api sh -c '! test -e /app/.env'
+
+      - name: Airflow starts too, and can read the schedule
+        run: |
+          docker compose --profile airflow up --build -d
+          curl --silent --show-error --fail --retry 60 --retry-delay 5 --retry-all-errors \
+            http://127.0.0.1:8080/api/v2/monitor/health
+          docker compose exec -T airflow python /project/dags/complaints_daily.py
+
+      - name: Show the logs if something failed
+        if: failure()
+        run: docker compose --profile airflow logs --no-color --tail 200
+      - name: Clean up
+        if: always()
+        run: docker compose --profile airflow down -v

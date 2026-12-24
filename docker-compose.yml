@@ -1,0 +1,132 @@
+# The whole project in containers.
+#
+#   Start:               docker compose up --build -d
+#   Start with Airflow:  docker compose --profile airflow up --build -d
+#   Stop:                docker compose down        (add -v to also delete the data)
+#
+#   App  http://localhost:8501     API  http://localhost:8000/docs     Airflow  http://localhost:8080
+#   MySQL is on port 3307, because 3306 is used by the MySQL installed on this PC.
+#
+# Secrets come only from the .env file: MYSQL_PASSWORD and APP_SECRET must be there.
+# "python -m copilot.setup_db" and "python -m copilot.migrate" write them for you.
+# Every port is open to this computer only (127.0.0.1), not to the network.
+name: complaint-copilot
+
+x-database: &database
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"  # the port inside Docker
+  MYSQL_DATABASE: ${MYSQL_DATABASE:-complaint_copilot}
+  MYSQL_USER: ${MYSQL_USER:-copilot_app}
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Put MYSQL_PASSWORD in the .env file}
+
+x-safe: &safe
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=256M"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-complaint_copilot}
+      MYSQL_USER: ${MYSQL_USER:-copilot_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Put MYSQL_PASSWORD in the .env file}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports: ["127.0.0.1:3307:3306"]
+    volumes: ["mysql-data:/var/lib/mysql"]
+    healthcheck:
+      # 127.0.0.1, not localhost: it only answers after MySQL's own first setup is finished.
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    mem_limit: 1g
+    restart: unless-stopped
+
+  setup:  # runs once, then stops
+    <<: *safe
+    build: .
+    image: complaint-copilot
+    command: ["python", "-m", "copilot.pipeline.first_setup"]
+    environment: *database
+    volumes: ["project-data:/app/data"]
+    depends_on:
+      mysql: {condition: service_healthy}
+    mem_limit: 2g
+
+  api:
+    <<: *safe
+    image: complaint-copilot
+    pull_policy: never  # it is built by "setup", not downloaded
+    environment:
+      <<: *database
+      APP_SECRET: ${APP_SECRET:?Put APP_SECRET in the .env file}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}  # empty = no paid AI
+      AI_BUDGET_INR: ${AI_BUDGET_INR:-}
+      OLLAMA_URL: http://host.docker.internal:11434  # Ollama on this PC, outside Docker
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    mem_limit: 1g
+    restart: unless-stopped
+
+  app:  # knows only the API's address: no passwords here
+    <<: *safe
+    image: complaint-copilot
+    pull_policy: never
+    command: ["streamlit", "run", "app/Home.py", "--server.address=0.0.0.0", "--server.port=8501",
+              "--server.headless=true", "--browser.gatherUsageStats=false"]
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    mem_limit: 512m
+    restart: unless-stopped
+
+  airflow:
+    # "standalone" keeps all of Airflow in one container: right for a laptop, not for a company.
+    # User: admin. Password: docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
+    profiles: [airflow]
+    build:
+      context: .
+      dockerfile: docker/airflow.Dockerfile
+    image: complaint-copilot-airflow
+    environment:
+      <<: *database
+      AIRFLOW__CORE__PARALLELISM: "2"  # at most 2 steps at once, to save memory
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - airflow-home:/opt/airflow
+      - project-data:/project/data
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    mem_limit: 3g
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  project-data:
+  airflow-home:
