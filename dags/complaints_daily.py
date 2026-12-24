@@ -86,18 +86,18 @@ def complaints_daily():
         return result["run_id"]
 
     @task
-    def label(run_id: int) -> int:
+    def label(load_id: int) -> int:
         """Give new complaints a topic and urgency with the free model."""
         from copilot.pipeline.daily import label_complaints
 
-        return run_step(label_complaints, run_id)
+        return run_step(label_complaints, load_id)
 
     @task
-    def find_spikes(run_id: int, day: str) -> int:
+    def find_spikes(load_id: int, day: str) -> int:
         """Look for topics with far more complaints than usual."""
         from copilot.pipeline.daily import look_for_spikes
 
-        return run_step(look_for_spikes, run_id, date.fromisoformat(day))
+        return run_step(look_for_spikes, load_id, date.fromisoformat(day))
 
     def run_step(step, *arguments) -> int:
         from copilot.config import connect
@@ -112,8 +112,8 @@ def complaints_daily():
         return count
 
     day = choose_day()
-    run_id = check_and_load(day, prepare_archive())
-    label(run_id) >> find_spikes(run_id, day)
+    load_id = check_and_load(day, prepare_archive())
+    label(load_id) >> find_spikes(load_id, day)
 
 
 complaints_daily()

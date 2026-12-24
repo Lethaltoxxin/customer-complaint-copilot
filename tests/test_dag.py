@@ -1,6 +1,7 @@
 """Tests for the Airflow schedule. Airflow does not run on Windows, so there these are skipped.
 On GitHub Actions they run with real Airflow, and then the schedule itself is run for one day."""
 import importlib.util
+import inspect
 import sys
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -78,3 +79,13 @@ def test_an_ai_warning_turns_the_airflow_step_red(dag, monkeypatch):
 
 def test_retries_wait_a_little(dag):
     assert dag.get_task("check_and_load").retry_delay >= timedelta(minutes=1)
+
+
+def test_no_step_input_uses_a_name_that_airflow_keeps_for_itself(dag):
+    """Airflow refuses such a step, but only when it really runs: 'label(run_id)' once failed like this."""
+    from airflow.sdk import Context
+
+    reserved = set(Context.__annotations__)
+    assert "run_id" in reserved
+    for task in dag.tasks:
+        assert not reserved & set(inspect.signature(task.python_callable).parameters), task.task_id
