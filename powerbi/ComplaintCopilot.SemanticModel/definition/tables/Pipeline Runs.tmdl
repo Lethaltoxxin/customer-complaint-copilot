@@ -1,17 +1,20 @@
 /// One row for each run of the daily pipeline.
 table 'Pipeline Runs'
+	lineageTag: 48829ce4-948a-4b34-8fbf-70cad246b55f
 
 	column 'Run ID'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: 02322aba-3384-4051-8cc7-b8571938f2ef
 		summarizeBy: none
 		sourceColumn: Run ID
 
 	column 'Run Date'
 		dataType: dateTime
 		formatString: dd mmm yyyy
+		lineageTag: 514858c7-a4fe-43cb-9269-f5637e330512
 		summarizeBy: none
 		sourceColumn: Run Date
 
@@ -19,30 +22,35 @@ table 'Pipeline Runs'
 
 	column Status
 		dataType: string
+		lineageTag: 7de8bcaf-bc1a-4854-8f36-5d8aa019527f
 		summarizeBy: none
 		sourceColumn: Status
 
 	column 'Rows Read'
 		dataType: int64
 		formatString: 0
+		lineageTag: 5a307ea7-d0f9-4b07-9730-5607ee0f533d
 		summarizeBy: none
 		sourceColumn: Rows Read
 
 	column 'Rows Loaded'
 		dataType: int64
 		formatString: 0
+		lineageTag: 1f12b468-bb8f-444b-94a0-588edd4b772c
 		summarizeBy: none
 		sourceColumn: Rows Loaded
 
 	column 'Rows Rejected'
 		dataType: int64
 		formatString: 0
+		lineageTag: ad36d5dc-51fb-479e-a53a-bd7e0c08ee61
 		summarizeBy: none
 		sourceColumn: Rows Rejected
 
 	column 'Failed Checks'
 		dataType: int64
 		formatString: 0
+		lineageTag: 72b9a627-f25d-4703-aa5a-d4d0e2cc5373
 		summarizeBy: none
 		sourceColumn: Failed Checks
 
@@ -56,3 +64,4 @@ table 'Pipeline Runs'
 					Typed = Table.TransformColumnTypes(Renamed, {{"Run ID", Int64.Type}, {"Run Date", type date}, {"Status", type text}, {"Rows Read", Int64.Type}, {"Rows Loaded", Int64.Type}, {"Rows Rejected", Int64.Type}, {"Failed Checks", Int64.Type}})
 				in
 					Typed
+

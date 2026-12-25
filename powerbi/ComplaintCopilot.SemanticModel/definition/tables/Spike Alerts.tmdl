@@ -1,17 +1,20 @@
 /// Days when a topic was unusually busy.
 table 'Spike Alerts'
+	lineageTag: 06813a31-ef30-4995-8d6b-f5b5fb0fc32a
 
 	column 'Alert ID'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: f3e5fda1-7546-40cc-bfde-2267c76c04ff
 		summarizeBy: none
 		sourceColumn: Alert ID
 
 	column 'Alert Date'
 		dataType: dateTime
 		formatString: dd mmm yyyy
+		lineageTag: 94216811-2eee-4bef-aa59-07b4e9e8df9e
 		summarizeBy: none
 		sourceColumn: Alert Date
 
@@ -19,30 +22,35 @@ table 'Spike Alerts'
 
 	column Topic
 		dataType: string
+		lineageTag: 7a304d4e-ade0-445c-9bf9-75d16d024086
 		summarizeBy: none
 		sourceColumn: Topic
 
 	column Observed
 		dataType: int64
 		formatString: 0
+		lineageTag: 1b44c9da-7936-45aa-a4cf-225db19de27c
 		summarizeBy: none
 		sourceColumn: Observed
 
 	column Expected
 		dataType: double
 		formatString: 0.0
+		lineageTag: 62875fc1-079c-4d4a-bd82-51f178fdb8ff
 		summarizeBy: none
 		sourceColumn: Expected
 
 	column 'Z Score'
 		dataType: double
 		formatString: 0.0
+		lineageTag: 704ed918-24be-4cf0-a83c-ccf53c49aefe
 		summarizeBy: none
 		sourceColumn: Z Score
 
 	column 'Copied Share'
 		dataType: double
 		formatString: 0%
+		lineageTag: 4a6cf491-3855-4114-b225-2632936ca15a
 		summarizeBy: none
 		sourceColumn: Copied Share
 
@@ -56,3 +64,6 @@ table 'Spike Alerts'
 					Typed = Table.TransformColumnTypes(Renamed, {{"Alert ID", Int64.Type}, {"Alert Date", type date}, {"Topic", type text}, {"Observed", Int64.Type}, {"Expected", type number}, {"Z Score", type number}, {"Copied Share", type number}})
 				in
 					Typed
+
+	annotation PBI_ResultType = Table
+

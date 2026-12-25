@@ -9,7 +9,7 @@
 | 5 | Docker, monitoring, injection tests, CI, guide, demo script | Done |
 
 ## Only the project owner can do these
-- [ ] Power BI: type the database password once and click **Refresh** ([Chapter 3](GUIDE.md#chapter-3-the-power-bi-dashboard-click-by-click), Part A)
+- [x] Power BI: type the database password once and click **Refresh** ([Chapter 3](GUIDE.md#chapter-3-the-power-bi-dashboard-click-by-click), Part A)
 - [ ] Make a login for the app: `python -m copilot.api.create_user NAME --role manager`
 - [ ] Label 200 complaints by hand in the app, then run `python -m copilot.ai.evaluate`
 - [ ] Optional: set `ANTHROPIC_API_KEY` and `AI_BUDGET_INR` in `.env` to try the paid AI

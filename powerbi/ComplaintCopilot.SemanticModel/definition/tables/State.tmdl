@@ -1,16 +1,19 @@
 /// Where the consumer lives.
 table State
+	lineageTag: f3aaead4-228f-4683-87a3-bcd6ccb1b27e
 
 	column 'State Key'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: fc04850b-5385-4989-8361-af25cae978a0
 		summarizeBy: none
 		sourceColumn: State Key
 
 	column State
 		dataType: string
+		lineageTag: 663a5cbd-961c-4c82-9aac-7249f61d61d9
 		summarizeBy: none
 		sourceColumn: State
 
@@ -24,3 +27,4 @@ table State
 					Typed = Table.TransformColumnTypes(Renamed, {{"State Key", Int64.Type}, {"State", type text}})
 				in
 					Typed
+

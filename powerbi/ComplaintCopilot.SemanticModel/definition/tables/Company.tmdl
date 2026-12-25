@@ -1,16 +1,19 @@
 /// Who the complaint is about.
 table Company
+	lineageTag: b0a27b16-0381-4f07-8b66-8a10af366858
 
 	column 'Company Key'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: ad59b788-21bc-46d7-ac15-8fffb47966d2
 		summarizeBy: none
 		sourceColumn: Company Key
 
 	column Company
 		dataType: string
+		lineageTag: 49f4fb08-fea3-425e-865f-f11bae68c62f
 		summarizeBy: none
 		sourceColumn: Company
 
@@ -24,3 +27,4 @@ table Company
 					Typed = Table.TransformColumnTypes(Renamed, {{"Company Key", Int64.Type}, {"Company", type text}})
 				in
 					Typed
+

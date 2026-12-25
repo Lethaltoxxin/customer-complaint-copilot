@@ -1,11 +1,13 @@
 /// Drafted replies and what the human decided.
 table 'Reply Drafts'
+	lineageTag: 82369c4f-d34e-4704-ad23-d0d7c1ac475c
 
 	column 'Draft ID'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: 8e7fdf64-d3f3-4925-85c1-4cdd42995dc8
 		summarizeBy: none
 		sourceColumn: Draft ID
 
@@ -13,22 +15,26 @@ table 'Reply Drafts'
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 52665bb6-1e00-4f79-ab14-3695bf9a15d0
 		summarizeBy: none
 		sourceColumn: Complaint ID
 
 	column Status
 		dataType: string
+		lineageTag: ee8d88d2-1b31-4476-82b2-572f9159c627
 		summarizeBy: none
 		sourceColumn: Status
 
 	column Provider
 		dataType: string
+		lineageTag: 241ab24c-d917-4f08-8ba5-345c5e33e92f
 		summarizeBy: none
 		sourceColumn: Provider
 
 	column 'Created Date'
 		dataType: dateTime
 		formatString: dd mmm yyyy
+		lineageTag: 5a97992e-6bd1-4c72-9504-e77e9fd03275
 		summarizeBy: none
 		sourceColumn: Created Date
 
@@ -38,6 +44,7 @@ table 'Reply Drafts'
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 2f7a76a0-1cb0-4d35-9858-cf80fd3ac069
 		summarizeBy: none
 		sourceColumn: Minutes To Review
 
@@ -51,3 +58,4 @@ table 'Reply Drafts'
 					Typed = Table.TransformColumnTypes(Renamed, {{"Draft ID", Int64.Type}, {"Complaint ID", Int64.Type}, {"Status", type text}, {"Provider", type text}, {"Created Date", type date}, {"Minutes To Review", Int64.Type}})
 				in
 					Typed
+

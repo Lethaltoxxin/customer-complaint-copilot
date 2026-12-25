@@ -1,9 +1,11 @@
 /// One row per complaint. The centre of the star.
 table Complaints
+	lineageTag: df719fda-29fb-4278-aaa8-0cd0dc68c822
 
 	column 'Complaint ID'
 		dataType: int64
 		formatString: 0
+		lineageTag: 645771ac-27fe-4c81-8ae6-224b7317ca9e
 		summarizeBy: none
 		sourceColumn: Complaint ID
 
@@ -11,6 +13,7 @@ table Complaints
 		dataType: dateTime
 		isHidden
 		formatString: dd mmm yyyy
+		lineageTag: 7754fddb-d8c3-4d42-bff0-a9c6d4d75a4b
 		summarizeBy: none
 		sourceColumn: Received Date
 
@@ -20,6 +23,7 @@ table Complaints
 		dataType: dateTime
 		isHidden
 		formatString: dd mmm yyyy
+		lineageTag: ef3ffb65-69d9-4a9c-b4c2-fcf5b2de7049
 		summarizeBy: none
 		sourceColumn: Sent Date
 
@@ -29,6 +33,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: d11149dd-6720-4943-8d1b-9c6fc8eb225a
 		summarizeBy: none
 		sourceColumn: Company Key
 
@@ -36,6 +41,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 4c4a1afe-1f98-4f8e-9358-f7808b99284d
 		summarizeBy: none
 		sourceColumn: Product Key
 
@@ -43,6 +49,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 6db33e2e-523e-4ff8-b641-77dfa8676625
 		summarizeBy: none
 		sourceColumn: Issue Key
 
@@ -50,6 +57,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 82f87bee-436b-4f8d-a22c-ca31a0e76f96
 		summarizeBy: none
 		sourceColumn: State Key
 
@@ -57,6 +65,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 2e30deb4-9bac-433e-8e1c-b8aef2fabea5
 		summarizeBy: none
 		sourceColumn: Response Key
 
@@ -64,6 +73,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: f04ec5db-a08d-4163-b298-5018f6083d95
 		summarizeBy: none
 		sourceColumn: Is Late
 
@@ -71,6 +81,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 606209d3-60a5-4710-9253-6cac10a5b1f9
 		summarizeBy: none
 		sourceColumn: Is Money Back
 
@@ -78,26 +89,31 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: f1f6ea0c-24df-4c63-baa8-2265bab3853f
 		summarizeBy: none
 		sourceColumn: Is Copied Text
 
 	column 'Military Group'
 		dataType: string
+		lineageTag: 73c9845b-becd-457a-b556-3cfe27f63850
 		summarizeBy: none
 		sourceColumn: Military Group
 
 	column 'Age Group'
 		dataType: string
+		lineageTag: 6950efbc-d653-48fd-a8cf-af999d797ef6
 		summarizeBy: none
 		sourceColumn: Age Group
 
 	column 'AI Topic'
 		dataType: string
+		lineageTag: 21ab1ec3-d4e6-4733-9eec-e4f59aa68290
 		summarizeBy: none
 		sourceColumn: AI Topic
 
 	column 'AI Urgency'
 		dataType: string
+		lineageTag: 5558d263-aeaa-4d7c-8ad2-bf11eca50067
 		summarizeBy: none
 		sourceColumn: AI Urgency
 
@@ -105,6 +121,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 87e843cb-e7ac-47b6-bdda-f0312489fa48
 		summarizeBy: none
 		sourceColumn: Days To Send
 
@@ -112,6 +129,7 @@ table Complaints
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: abad8a49-9447-44e4-8ae8-1e2400341db8
 		summarizeBy: none
 		sourceColumn: Text Length
 
@@ -125,3 +143,4 @@ table Complaints
 					Typed = Table.TransformColumnTypes(Renamed, {{"Complaint ID", Int64.Type}, {"Received Date", type date}, {"Sent Date", type date}, {"Company Key", Int64.Type}, {"Product Key", Int64.Type}, {"Issue Key", Int64.Type}, {"State Key", Int64.Type}, {"Response Key", Int64.Type}, {"Is Late", Int64.Type}, {"Is Money Back", Int64.Type}, {"Is Copied Text", Int64.Type}, {"Military Group", type text}, {"Age Group", type text}, {"AI Topic", type text}, {"AI Urgency", type text}, {"Days To Send", Int64.Type}, {"Text Length", Int64.Type}})
 				in
 					Typed
+

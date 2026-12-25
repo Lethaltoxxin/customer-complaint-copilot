@@ -1,17 +1,20 @@
 /// Every request to an AI model, with its cost.
 table 'AI Calls'
+	lineageTag: e4d74e6d-aaf1-42c5-ad87-5ec2a016f35f
 
 	column 'Call ID'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: 869dfce0-7f8e-4c40-a8ee-df2e5e52cdb5
 		summarizeBy: none
 		sourceColumn: Call ID
 
 	column 'Call Date'
 		dataType: dateTime
 		formatString: dd mmm yyyy
+		lineageTag: e199d4d8-b2bc-4d8f-8596-8088894abd85
 		summarizeBy: none
 		sourceColumn: Call Date
 
@@ -19,11 +22,13 @@ table 'AI Calls'
 
 	column Purpose
 		dataType: string
+		lineageTag: d17fe690-b030-4144-9dcf-2ba92500833d
 		summarizeBy: none
 		sourceColumn: Purpose
 
 	column Provider
 		dataType: string
+		lineageTag: 48eeb174-9d95-47d1-8ee9-762211fbc017
 		summarizeBy: none
 		sourceColumn: Provider
 
@@ -31,6 +36,7 @@ table 'AI Calls'
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 7e608043-3e79-427d-a107-8260eeaca013
 		summarizeBy: none
 		sourceColumn: Input Tokens
 
@@ -38,12 +44,14 @@ table 'AI Calls'
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 2c6c9921-eda9-4196-883e-3ceec57e07a2
 		summarizeBy: none
 		sourceColumn: Output Tokens
 
 	column 'Cost INR'
 		dataType: double
 		isHidden
+		lineageTag: adf1abc3-359b-43eb-a094-19f12a96f0db
 		summarizeBy: none
 		sourceColumn: Cost INR
 
@@ -51,6 +59,7 @@ table 'AI Calls'
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: c74ce464-e0e3-46b7-bfe1-38bf08d5253b
 		summarizeBy: none
 		sourceColumn: Latency ms
 
@@ -58,6 +67,7 @@ table 'AI Calls'
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: 598cc944-03dd-4a83-9743-6f64fe5bae1a
 		summarizeBy: none
 		sourceColumn: Is Error
 
@@ -71,3 +81,4 @@ table 'AI Calls'
 					Typed = Table.TransformColumnTypes(Renamed, {{"Call ID", Int64.Type}, {"Call Date", type date}, {"Purpose", type text}, {"Provider", type text}, {"Input Tokens", Int64.Type}, {"Output Tokens", Int64.Type}, {"Cost INR", type number}, {"Latency ms", Int64.Type}, {"Is Error", Int64.Type}})
 				in
 					Typed
+

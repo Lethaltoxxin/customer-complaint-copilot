@@ -1,11 +1,13 @@
 /// Calendar with one row per day.
 table Date
+	lineageTag: e950adf9-7149-4443-ac68-d52c74c74e23
 	dataCategory: Time
 
 	column Date
 		dataType: dateTime
 		isKey
 		formatString: dd mmm yyyy
+		lineageTag: 69797cca-23d6-4c95-a25f-a61e4b16de05
 		summarizeBy: none
 		sourceColumn: Date
 
@@ -14,6 +16,7 @@ table Date
 	column Year
 		dataType: int64
 		formatString: 0
+		lineageTag: d7cfc726-d984-4ce0-9105-a30c08a5bf9c
 		summarizeBy: none
 		sourceColumn: Year
 
@@ -21,11 +24,13 @@ table Date
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: a0bf666e-453e-4d78-82ea-d16363ca777c
 		summarizeBy: none
 		sourceColumn: Month Number
 
 	column Month
 		dataType: string
+		lineageTag: da6e5326-3ae8-4c62-9b4a-c587608cf4ac
 		summarizeBy: none
 		sourceColumn: Month
 		sortByColumn: 'Month Number'
@@ -34,17 +39,20 @@ table Date
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: f0792b36-df36-42d6-bcaa-9e9ed09d5de4
 		summarizeBy: none
 		sourceColumn: Weekday Number
 
 	column Weekday
 		dataType: string
+		lineageTag: 75c96073-2f8d-4a49-be2a-34355ec3bf78
 		summarizeBy: none
 		sourceColumn: Weekday
 		sortByColumn: 'Weekday Number'
 
 	column 'Day Type'
 		dataType: string
+		lineageTag: 87705235-64a2-41dc-8561-bb81c573befe
 		summarizeBy: none
 		sourceColumn: Day Type
 
@@ -58,3 +66,4 @@ table Date
 					Typed = Table.TransformColumnTypes(Renamed, {{"Date", type date}, {"Year", Int64.Type}, {"Month Number", Int64.Type}, {"Month", type text}, {"Weekday Number", Int64.Type}, {"Weekday", type text}, {"Day Type", type text}})
 				in
 					Typed
+

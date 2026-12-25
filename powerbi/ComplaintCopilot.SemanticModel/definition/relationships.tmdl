@@ -30,3 +30,4 @@ relationship 5609ede8-c4be-5c98-8806-70b8b5885ef4
 relationship a0672ac8-74ce-53a7-83ea-dcb943ccd1b9
 	fromColumn: 'Spike Alerts'.'Alert Date'
 	toColumn: Date.Date
+

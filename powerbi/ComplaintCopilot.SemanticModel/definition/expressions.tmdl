@@ -1,5 +1,12 @@
 /// Which computer MySQL runs on.
 expression MySqlServer = "127.0.0.1" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ec93dbd9-ac3e-4671-8f06-651ad7b832fd
+
+	annotation PBI_ResultType = Text
 
 /// Which database to read.
 expression MySqlDatabase = "complaint_copilot" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3d4df607-4b79-440d-9298-61e4a9324284
+
+	annotation PBI_ResultType = Text
+

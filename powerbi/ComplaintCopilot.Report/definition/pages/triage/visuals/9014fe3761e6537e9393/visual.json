@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "9014fe3761e6537e9393",
   "position": {
     "x": 16,
     "y": 176,
     "z": 23000,
-    "width": 620,
     "height": 532,
+    "width": 620,
     "tabOrder": 23000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Complaints.AI Topic",
-              "nativeQueryRef": "AI Topic"
+              "nativeQueryRef": "AI Topic",
+              "active": true
             }
           ]
         },
@@ -65,8 +66,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

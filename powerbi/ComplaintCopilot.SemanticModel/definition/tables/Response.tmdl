@@ -1,21 +1,25 @@
 /// How the company answered.
 table Response
+	lineageTag: 2e9ec269-6e2b-4915-a940-279f26c32141
 
 	column 'Response Key'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: 845fbcb3-a081-454a-b1be-e8cc0a31b327
 		summarizeBy: none
 		sourceColumn: Response Key
 
 	column 'Company Response'
 		dataType: string
+		lineageTag: eb434708-786a-43f1-b765-5ff59cb5cbf3
 		summarizeBy: none
 		sourceColumn: Company Response
 
 	column 'Public Response'
 		dataType: string
+		lineageTag: 8b8efa88-6062-4a1f-a1f0-d9b52c9d1d28
 		summarizeBy: none
 		sourceColumn: Public Response
 
@@ -29,3 +33,4 @@ table Response
 					Typed = Table.TransformColumnTypes(Renamed, {{"Response Key", Int64.Type}, {"Company Response", type text}, {"Public Response", type text}})
 				in
 					Typed
+

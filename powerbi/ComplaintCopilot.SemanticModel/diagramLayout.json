@@ -1,0 +1,178 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1145.1833185330768,
+            "y": 254.69582662258927
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "f1aa0b37-2d2e-463e-9e92-671bf4aa340c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1429.1833185330768,
+            "y": 256.69582662258927
+          },
+          "nodeIndex": "AI Calls",
+          "nodeLineageTag": "e4d74e6d-aaf1-42c5-ad87-5ec2a016f35f",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 341.63413301712893,
+            "y": 33.524372591896508
+          },
+          "nodeIndex": "Company",
+          "nodeLineageTag": "b0a27b16-0381-4f07-8b66-8a10af366858",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 624.12096382332675,
+            "y": 214.34287706214241
+          },
+          "nodeIndex": "Complaints",
+          "nodeLineageTag": "df719fda-29fb-4278-aaa8-0cd0dc68c822",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.0595296987766,
+            "y": 373.15031493178526
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "e950adf9-7149-4443-ac68-d52c74c74e23",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 629.82441904767416,
+            "y": 578.32437028253923
+          },
+          "nodeIndex": "Issue",
+          "nodeLineageTag": "99173694-7319-4658-ba3c-6e546f4201a3",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1713.1833185330768,
+            "y": 280.69582662258927
+          },
+          "nodeIndex": "Pipeline Runs",
+          "nodeLineageTag": "48829ce4-948a-4b34-8fbf-70cad246b55f",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 910.904310318582,
+            "y": 374.1619484248223
+          },
+          "nodeIndex": "Product",
+          "nodeLineageTag": "e2bcb88f-da72-46a9-8b11-dbbf39cb1c0b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1997.1833185330768,
+            "y": 292.69582662258927
+          },
+          "nodeIndex": "Reply Drafts",
+          "nodeLineageTag": "82369c4f-d34e-4704-ad23-d0d7c1ac475c",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 911.18331853307666,
+            "y": 130.037157019951
+          },
+          "nodeIndex": "Response",
+          "nodeLineageTag": "2e9ec269-6e2b-4915-a940-279f26c32141",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 511.39165324517853
+          },
+          "nodeIndex": "Spike Alerts",
+          "nodeLineageTag": "06813a31-ef30-4995-8d6b-f5b5fb0fc32a",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 661.264681673204,
+            "y": -50
+          },
+          "nodeIndex": "State",
+          "nodeLineageTag": "f3aaead4-228f-4683-87a3-bcd6ccb1b27e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

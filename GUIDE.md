@@ -999,7 +999,8 @@ notepad .env
 | 3. User name `copilot_app`, then paste the password, then **Connect** | It signs in with the limited login |
 | 4. If it says the connection is not encrypted, click **OK** | This is fine here: the data never leaves your computer |
 | 5. Wait for the **Load** window to finish | 11 views are copied into Power BI |
-| 6. Press **Ctrl + S** | Saves the project |
+| 6. If a bar says "There are pending changes in your queries", click **Apply changes** | Power BI reads the tables once more, and the bar goes away |
+| 7. Press **Ctrl + S** | Saves the project. The first time, Power BI also rewrites its files in its own style, so Git shows many changed files. This is normal |
 
 **A5. Prove that it is right.** The **Overview** page must show:
 
@@ -1281,7 +1282,7 @@ The project files were written as text, which `.pbip` allows. Part B gives you t
 | Totals, months, products and top companies: Power BI against MySQL | Same numbers |
 | Automatic tests: [test_powerbi.py](tests/test_powerbi.py) | Pass |
 
-**One honest limit.** For the test, the rows came from an exported copy of the views, because only you should type the MySQL password into Power BI. The first refresh straight from MySQL is step A4.
+**Loaded straight from MySQL:** yes, on 25 December 2026. All 11 tables had the same number of rows as MySQL, and all main totals were equal. A click on **Mortgage** showed 3,012 complaints and 5.9% late, the same as in SQL.
 
 ## 3.4 What each file does
 

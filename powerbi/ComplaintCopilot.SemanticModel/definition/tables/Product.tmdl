@@ -1,21 +1,25 @@
 /// What the complaint is about.
 table Product
+	lineageTag: e2bcb88f-da72-46a9-8b11-dbbf39cb1c0b
 
 	column 'Product Key'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: 0ec8bb1a-3cbd-47fd-aa41-0bbaa11905e2
 		summarizeBy: none
 		sourceColumn: Product Key
 
 	column Product
 		dataType: string
+		lineageTag: e0ad110f-dd05-4932-8ad4-3aa879c31267
 		summarizeBy: none
 		sourceColumn: Product
 
-	column 'Sub-product'
+	column Sub-product
 		dataType: string
+		lineageTag: bd5e420a-7e00-4765-bc92-246d1e4e4ead
 		summarizeBy: none
 		sourceColumn: Sub-product
 
@@ -29,3 +33,4 @@ table Product
 					Typed = Table.TransformColumnTypes(Renamed, {{"Product Key", Int64.Type}, {"Product", type text}, {"Sub-product", type text}})
 				in
 					Typed
+

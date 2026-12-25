@@ -1,20 +1,24 @@
 /// All formulas live here, so they are easy to find.
 table _Measures
+	lineageTag: f1aa0b37-2d2e-463e-9e92-671bf4aa340c
 
 	/// How many complaints are in the current selection.
 	measure 'Total Complaints' = COUNTROWS(Complaints)
 		formatString: #,0
 		displayFolder: 1 Volume
+		lineageTag: 95b254ec-31ce-4cf5-96e9-2db803aeb8f0
 
 	/// This group's share of everything currently selected.
 	measure 'Share of Complaints %' = DIVIDE([Total Complaints], CALCULATE([Total Complaints], ALLSELECTED()))
 		formatString: 0.0%
 		displayFolder: 1 Volume
+		lineageTag: 17354a13-0499-4f71-ab3d-695a0ac675d2
 
 	/// The same measure, one month earlier.
 	measure 'Complaints Previous Month' = CALCULATE([Total Complaints], DATEADD('Date'[Date], -1, MONTH))
 		formatString: #,0
 		displayFolder: 1 Volume
+		lineageTag: 4975bd22-d528-432e-93a3-cd0428849216
 
 	/// Careful: the archive holds fewer texts for July, so a July fall is not a real trend.
 	measure 'Change vs Previous Month %' =
@@ -23,6 +27,7 @@ table _Measures
 				IF(NOT ISBLANK(LastMonth), DIVIDE([Total Complaints] - LastMonth, LastMonth))
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: 1 Volume
+		lineageTag: 7b100044-5b58-48f8-bc1f-d97384cbd24d
 
 	/// Average per day over the last 7 days. Smooths out weekends.
 	measure '7-Day Average' =
@@ -36,21 +41,25 @@ table _Measures
 				)
 		formatString: #,0.0
 		displayFolder: 1 Volume
+		lineageTag: 81b6b633-ef17-478c-a7c4-6366d2d14e88
 
 	/// Counts by the day sent, using the inactive date link.
 	measure 'Complaints Sent to Company' = CALCULATE([Total Complaints], USERELATIONSHIP(Complaints[Sent Date], 'Date'[Date]))
 		formatString: #,0
 		displayFolder: 1 Volume
+		lineageTag: 729cc80a-3745-4c9d-8b86-92803c4dcbae
 
 	/// Complaints the company did not answer in time.
 	measure 'Late Replies' = CALCULATE([Total Complaints], Complaints[Is Late] = 1)
 		formatString: #,0
 		displayFolder: 2 Service
+		lineageTag: 8a13b870-6d98-46e5-aff0-b46d00dda761
 
 	/// Late replies divided by all complaints.
 	measure 'Late Reply %' = DIVIDE([Late Replies] + 0, [Total Complaints])
 		formatString: 0.0%
 		displayFolder: 2 Service
+		lineageTag: cd2c475e-891e-4dca-8c9e-3096408621a6
 
 	/// How far this company is above or below everyone, in percentage points.
 	measure 'Late vs Overall (points)' =
@@ -59,95 +68,114 @@ table _Measures
 				IF(NOT ISBLANK([Late Reply %]), ([Late Reply %] - Overall) * 100)
 		formatString: +0.0;-0.0;0.0
 		displayFolder: 2 Service
+		lineageTag: fe2b035c-2d82-455e-9b10-65bfd5526f68
 
 	/// Days between receiving a complaint and sending it on.
 	measure 'Average Days to Reach Company' = AVERAGE(Complaints[Days To Send])
 		formatString: 0.0
 		displayFolder: 2 Service
+		lineageTag: a35f6132-4f10-440a-88ad-be1f85a00a73
 
 	/// Complaints closed with monetary relief.
 	measure 'Money Back Cases' = CALCULATE([Total Complaints], Complaints[Is Money Back] = 1)
 		formatString: #,0
 		displayFolder: 3 Outcome
+		lineageTag: 0eb70457-1b6e-4164-87a1-c37fdd7901f9
 
 	/// Share of complaints closed with monetary relief.
 	measure 'Money Back %' = DIVIDE([Money Back Cases] + 0, [Total Complaints])
 		formatString: 0.0%
 		displayFolder: 3 Outcome
+		lineageTag: f531ed1a-e2d6-4a75-b491-b0111aea6a21
 
 	/// 1 means the most complaints in the current selection.
 	measure 'Company Rank' = IF(HASONEVALUE(Company[Company]) && NOT ISBLANK([Total Complaints]), RANKX(ALLSELECTED(Company[Company]), [Total Complaints], , DESC, Skip))
 		formatString: 0
 		displayFolder: 4 Ranking
+		lineageTag: 5548b53c-79ee-42c9-8259-0a387a0aa9b3
 
 	/// Blank outside the top 10, so a chart shows only ten companies.
 	measure 'Top 10 Company Complaints' = IF([Company Rank] <= 10, [Total Complaints])
 		formatString: #,0
 		displayFolder: 4 Ranking
+		lineageTag: 0d4574d7-c2cf-4f90-9fb7-fb2fe3f40804
 
 	/// Hides companies with fewer than 30 complaints, where one case could swing the result.
 	measure 'Late Reply % (30+)' = IF([Total Complaints] >= 30, [Late Reply %])
 		formatString: 0.0%
 		displayFolder: 4 Ranking
+		lineageTag: 6e2854a6-82a6-4962-bf79-9a7a5cc61b59
 
 	/// The same 30-complaint rule for money back.
 	measure 'Money Back % (30+)' = IF([Total Complaints] >= 30, [Money Back %])
 		formatString: 0.0%
 		displayFolder: 4 Ranking
+		lineageTag: 6fa97dd0-47af-47ae-8f0d-c3797d2e35ed
 
 	/// Share of complaints whose exact text appears more than once.
 	measure 'Copied Text %' = DIVIDE(CALCULATE([Total Complaints], Complaints[Is Copied Text] = 1) + 0, [Total Complaints])
 		formatString: 0.0%
 		displayFolder: 5 Text
+		lineageTag: bd30669c-2670-49e9-afe9-a8949a505d8d
 
 	/// Average number of characters.
 	measure 'Average Text Length' = AVERAGE(Complaints[Text Length])
 		formatString: #,0
 		displayFolder: 5 Text
+		lineageTag: 6afdc328-cf26-4d72-95ad-5e19703d67e1
 
 	/// Share of products inside one customer group, so that groups of different size can be compared.
 	measure 'Share Within Group %' = DIVIDE([Total Complaints], CALCULATE([Total Complaints], ALLSELECTED(Product)))
 		formatString: 0.0%
 		displayFolder: 5 Text
+		lineageTag: 7ff130a0-5eec-42d2-a9c6-f4c71442092e
 
 	/// Complaints the rules marked as high urgency. Not checked by a human yet.
 	measure 'High Urgency Complaints' = CALCULATE([Total Complaints], Complaints[AI Urgency] = "High") + 0
 		formatString: #,0
 		displayFolder: 6 AI
+		lineageTag: f8baafde-f60d-4db0-a3d7-b0e362836ae2
 
 	/// Share marked as high urgency.
 	measure 'High Urgency %' = DIVIDE([High Urgency Complaints], [Total Complaints])
 		formatString: 0.0%
 		displayFolder: 6 AI
+		lineageTag: 5823fff3-d52d-41bb-9114-4e4cb091b14d
 
 	/// Number of spike alerts.
 	measure 'Spike Count' = COUNTROWS('Spike Alerts') + 0
 		formatString: #,0
 		displayFolder: 6 AI
+		lineageTag: 47added8-f3e8-4ef1-8bd7-690d05671a46
 
 	/// Drafts that still need a human decision.
 	measure 'Drafts Waiting' = CALCULATE(COUNTROWS('Reply Drafts'), 'Reply Drafts'[Status] = "pending") + 0
 		formatString: #,0
 		displayFolder: 7 Operations
+		lineageTag: 8d0baeb6-f134-4b80-9a43-a03395a0ab46
 
 	/// Approved drafts divided by all decided drafts.
 	measure 'Approval Rate %' = DIVIDE(CALCULATE(COUNTROWS('Reply Drafts'), 'Reply Drafts'[Status] = "approved"), CALCULATE(COUNTROWS('Reply Drafts'), 'Reply Drafts'[Status] IN {"approved", "rejected"}))
 		formatString: 0.0%
 		displayFolder: 7 Operations
+		lineageTag: 30253b40-17a6-4b2c-8ae7-2e625b7b7256
 
 	/// Money spent on paid AI calls.
 	measure 'AI Cost (INR)' = SUM('AI Calls'[Cost INR]) + 0
 		formatString: ₹#,0.00
 		displayFolder: 7 Operations
+		lineageTag: 793f426e-c134-4b7c-843f-23670b876d74
 
 	/// Share of AI calls that failed.
 	measure 'AI Error %' = DIVIDE(SUM('AI Calls'[Is Error]), COUNTROWS('AI Calls'))
 		formatString: 0.0%
 		displayFolder: 7 Operations
+		lineageTag: 93414ac6-1fa4-43cd-aa52-2d0ae7ebeb7a
 
 	column Value
 		dataType: string
 		isHidden
+		lineageTag: 137fd82c-d69c-4724-824b-7dad5b17fa2c
 		summarizeBy: none
 		sourceColumn: Value
 
@@ -158,3 +186,4 @@ table _Measures
 					Source = #table(type table [Value = text], {})
 				in
 					Source
+

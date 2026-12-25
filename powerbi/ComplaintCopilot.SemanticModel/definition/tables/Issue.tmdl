@@ -1,21 +1,25 @@
 /// What went wrong, as chosen by the consumer.
 table Issue
+	lineageTag: 99173694-7319-4658-ba3c-6e546f4201a3
 
 	column 'Issue Key'
 		dataType: int64
 		isHidden
 		isKey
 		formatString: 0
+		lineageTag: a6954900-c133-49ec-aad2-cf854c313c57
 		summarizeBy: none
 		sourceColumn: Issue Key
 
 	column Issue
 		dataType: string
+		lineageTag: 9793ecbc-1d3a-4468-97b4-1b994bc9aa67
 		summarizeBy: none
 		sourceColumn: Issue
 
-	column 'Sub-issue'
+	column Sub-issue
 		dataType: string
+		lineageTag: 19703d37-33b8-4a1f-b597-15d134abebcc
 		summarizeBy: none
 		sourceColumn: Sub-issue
 
@@ -29,3 +33,4 @@ table Issue
 					Typed = Table.TransformColumnTypes(Renamed, {{"Issue Key", Int64.Type}, {"Issue", type text}, {"Sub-issue", type text}})
 				in
 					Typed
+
