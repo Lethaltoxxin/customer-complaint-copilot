@@ -616,7 +616,7 @@ SELECT COUNT(*) FROM fact_complaint;
 SELECT p.product, COUNT(*) FROM fact_complaint f JOIN dim_product p ON p.product_key = f.product_key GROUP BY p.product;
 ```
 
-Type `exit` to leave. If you break a table by accident, run `python -m copilot.load` again to rebuild everything.
+Type `exit` to leave. If you break a table by accident, run `python -m copilot.load` again. It rebuilds the first 20,000 complaints. Then play the daily pipeline again (Chapter 2).
 
 ---
 
@@ -964,17 +964,23 @@ raw storage        clean plates         renames and       tables      formulas  
 
 **Before you start:** the MySQL connector 8.0.32 must be installed. [Chapter 1](#power-bi-what-was-done-and-how-to-connect-it) explains how this was done.
 
-**A1. Create the views.** `load` already does this. If you are not sure, run it again. It is safe.
+**A1. Check that the views are there.** This only looks. It changes nothing.
 
 ```powershell
-.\.venv\Scripts\python.exe -m copilot.load
+.\.venv\Scripts\python.exe -m copilot.check
 ```
+
+Look for the line `OK      MySQL -> Power BI views`.
+
+> **Do not run `copilot.load` here.** It rebuilds the tables with the first 20,000 complaints, so the ones added by the daily pipeline are gone until you play the days again (about 20 minutes).
 
 **A2. Open the project.**
 
 ```powershell
 start powerbi\ComplaintCopilot.pbip
 ```
+
+If Power BI says **"Required artifact is missing"**, you opened an old entry from its **Recent** list, and that file was moved or deleted. Click **Close** and open the file with the command above.
 
 What it causes: Power BI opens with all 5 pages. The cards say **(Blank)**. This is normal, because the project in Git holds the design and never the data.
 
